@@ -41,6 +41,8 @@ export type Chapter = {
 /** A manga/webtoon catalog entry with its chapters. */
 export type Manga = {
   id: string;
+  /** URL-safe identifier, used in /manga/[slug]. */
+  slug: string;
   title: string;
   description: string;
   status: MangaStatus;
@@ -90,9 +92,9 @@ export const REACTION_META: Record<
   ReactionType,
   { emoji: string; label: string }
 > = {
-  like: { emoji: "👍", label: "Like" },
-  love: { emoji: "❤️", label: "Love" },
-  funny: { emoji: "😂", label: "Funny" },
-  wow: { emoji: "😮", label: "Wow" },
-  sad: { emoji: "😢", label: "Sad" },
+  like: { emoji: "👍", label: "Таалагдсан" },
+  love: { emoji: "❤️", label: "Хайртай" },
+  funny: { emoji: "😂", label: "Хөгжилтэй" },
+  wow: { emoji: "😮", label: "Гайхалтай" },
+  sad: { emoji: "😢", label: "Гунигтай" },
 };

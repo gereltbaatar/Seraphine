@@ -25,6 +25,9 @@ const read = (): ReactionStore => {
   }
 };
 
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
 const write = (store: ReactionStore): void => {
   if (!isBrowser()) return;
   try {
@@ -32,6 +35,17 @@ const write = (store: ReactionStore): void => {
   } catch {
     // Storage full or disabled — degrade silently; counts just won't dedupe.
   }
+  emit();
+};
+
+/** Subscribe to reaction changes (this tab via `emit`, other tabs via storage). */
+export const subscribeReactions = (onChange: () => void): (() => void) => {
+  listeners.add(onChange);
+  if (isBrowser()) window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    if (isBrowser()) window.removeEventListener("storage", onChange);
+  };
 };
 
 /** The reaction this browser has left on a chapter, if any. */
