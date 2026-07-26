@@ -32,27 +32,25 @@ export type SeriesCardData = {
 };
 
 // One series in the admin grid: cover art, status, title, and a row of live
-// stats (unique readers, views, reactions, comments). Whole card links to the
-// series' chapters; a footer button jumps straight to "add chapter".
+// stats (unique readers, views, reactions, comments). The cover art is not a
+// link; only the footer button navigates (to admin management).
 export const SeriesCard = ({ data }: { data: SeriesCardData }) => (
   <Card className="overflow-hidden pt-0">
-    <Link href={`/admin/series/${data.id}`} className="block">
-      <div className="relative aspect-16/10 w-full bg-neutral-100">
-        <Image
-          src={data.cover_image}
-          alt={data.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 360px"
-          className="object-cover"
-        />
-        <Badge
-          variant={STATUS_VARIANT[data.status] ?? "default"}
-          className="absolute left-3 top-3 capitalize"
-        >
-          {data.status}
-        </Badge>
-      </div>
-    </Link>
+    <div className="relative aspect-16/10 w-full bg-neutral-100">
+      <Image
+        src={data.cover_image}
+        alt={data.title}
+        fill
+        sizes="(max-width: 768px) 100vw, 360px"
+        className="object-cover"
+      />
+      <Badge
+        variant={STATUS_VARIANT[data.status] ?? "default"}
+        className="absolute left-3 top-3 capitalize"
+      >
+        {data.status}
+      </Badge>
+    </div>
 
     <CardContent className="px-5">
       <div className="flex items-start justify-between gap-2">

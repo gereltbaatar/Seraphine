@@ -183,7 +183,8 @@ export const MultiImageUpload = ({
       />
 
       <p className="mt-2 text-xs text-neutral-400">
-        Зургийг чирж дараалал солино уу.
+        Зургийг чирж дараалал солино уу. Урт webtoon зургийг шууд оруулж болно —
+        хэт өндөр бол автоматаар хэсэг болгон хуваагдана.
       </p>
       {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
     </div>

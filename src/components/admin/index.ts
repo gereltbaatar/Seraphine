@@ -1,6 +1,7 @@
 export * from "./AdminSidebar";
 export * from "./ChapterForm";
 export * from "./CharCounter";
+export * from "./CopyLinkButton";
 export * from "./DeleteButton";
 export * from "./ImageUpload";
 export * from "./MultiImageUpload";

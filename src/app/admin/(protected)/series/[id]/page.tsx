@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { DeleteButton } from "@/components/admin";
+import { CopyLinkButton, DeleteButton } from "@/components/admin";
 import { deleteChapter, deleteSeries } from "@/lib/admin/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +25,7 @@ export default async function AdminSeriesDetailPage({
   const [{ data: manga }, { data: chapters }] = await Promise.all([
     supabase
       .from("manga")
-      .select("id, title, status, cover_image, views, rating, chapter_count")
+      .select("id, slug, title, status, cover_image, views, rating, chapter_count")
       .eq("id", id)
       .maybeSingle(),
     supabase
@@ -84,6 +84,7 @@ export default async function AdminSeriesDetailPage({
               <Pencil size={16} aria-hidden />
               Засах
             </Link>
+            <CopyLinkButton slug={manga.slug} />
             <DeleteButton
               variant="full"
               action={async () => {
@@ -135,6 +136,11 @@ export default async function AdminSeriesDetailPage({
                   Бүлэг {ch.number} · {ch.pages.length} хуудас
                 </p>
               </div>
+              <CopyLinkButton
+                slug={manga.slug}
+                chapterId={ch.id}
+                variant="icon"
+              />
               <Link
                 href={`/admin/series/${manga.id}/chapters/${ch.id}/edit`}
                 aria-label="Засах"

@@ -231,7 +231,7 @@ export const SeriesForm = ({
           <ImageUpload
             label="Дөрвөлжин"
             dimensions="1080 x 1080"
-            maxKb={5120}
+            maxKb={15360}
             onChange={setSquare}
             aspect="square"
             initialUrl={initial?.coverImage}
@@ -239,7 +239,7 @@ export const SeriesForm = ({
           <ImageUpload
             label="Босоо"
             dimensions="1080 x 1920"
-            maxKb={5120}
+            maxKb={15360}
             onChange={setVertical}
             aspect="vertical"
             initialUrl={initial?.bannerImage}

@@ -14,10 +14,11 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      // Admin uploads (series cover+banner, chapter pages up to 5MB each) go
+      // Admin uploads (series cover+banner, chapter pages up to 15MB each) go
       // through Server Actions as FormData. The default 1MB body limit rejects
-      // them, so raise it enough to fit a multi-page chapter upload.
-      bodySizeLimit: "50mb",
+      // them, so raise it enough to fit a multi-page chapter upload (a whole
+      // chapter of high-res pages is sent in one request).
+      bodySizeLimit: "150mb",
     },
   },
 };

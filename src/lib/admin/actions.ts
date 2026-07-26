@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { MangaStatusEnum } from "@/lib/supabase/types";
 
-import { deleteFolder, uploadImage, uploadPages } from "./upload";
+import { deleteFolder, uploadPages, uploadThumbnail } from "./upload";
 
 export type ActionResult = { ok: true; id: string } | { ok: false; error: string };
 export type SimpleResult = { ok: true } | { ok: false; error: string };
@@ -62,19 +62,17 @@ export async function createSeries(formData: FormData): Promise<ActionResult> {
     if (existing && existing.length > 0) slug = `${slug}-${existing.length + 1}`;
 
     // Upload art first; if either fails we never touch the DB.
-    const coverImage = await uploadImage(
+    const coverImage = await uploadThumbnail(
       supabase,
-      "thumbnails",
       `${id}/cover`,
       square,
-      5120,
+      15360,
     );
-    const bannerImage = await uploadImage(
+    const bannerImage = await uploadThumbnail(
       supabase,
-      "thumbnails",
       `${id}/banner`,
       vertical,
-      5120,
+      15360,
     );
 
     const { error: insertError } = await supabase.from("manga").insert({
@@ -257,11 +255,11 @@ export async function updateSeries(formData: FormData): Promise<ActionResult> {
     // Only replace images the admin actually re-selected.
     const coverImage =
       square && square.size > 0
-        ? await uploadImage(supabase, "thumbnails", `${id}/cover`, square, 5120)
+        ? await uploadThumbnail(supabase, `${id}/cover`, square, 15360)
         : undefined;
     const bannerImage =
       vertical && vertical.size > 0
-        ? await uploadImage(supabase, "thumbnails", `${id}/banner`, vertical, 5120)
+        ? await uploadThumbnail(supabase, `${id}/banner`, vertical, 15360)
         : undefined;
 
     const { error } = await supabase

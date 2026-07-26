@@ -7,6 +7,9 @@ import { PeekSlide } from "./PeekSlide";
 import { SingleSlide } from "./SingleSlide";
 
 const AUTOPLAY_MS = 6000;
+// Must match the track's transition duration below — the clone-to-real snap
+// waits this long so it lands just after the slide finishes.
+const TRANSITION_MS = 700;
 
 // Featured manga are fetched on the server (HomePage) and passed in.
 export const HeroCarousel = ({ featured }: { featured: Manga[] }) => {
@@ -28,26 +31,42 @@ const PeekCarousel = ({ featured }: { featured: Manga[] }) => {
 
   const realIndex = (((pos - 1) % count) + count) % count;
 
-  const step = useCallback((dir: 1 | -1) => {
-    setAnimate(true);
-    setPos((p) => p + dir);
-  }, []);
+  // Stepping never leaves the clone range [0, count + 1]. If a step is taken
+  // while we're already sitting on a clone, the pending normalisation below
+  // hasn't run yet — so wrap to the equivalent real slide first, then move.
+  // Without this the position can walk past the last clone and translate the
+  // track to an index with no slide, leaving a blank frame.
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      setAnimate(true);
+      setPos((p) => {
+        const from = p === 0 ? count : p === count + 1 ? 1 : p;
+        return from + dir;
+      });
+    },
+    [count],
+  );
 
+  // `pos` is deliberately not a dependency: restarting the interval on every
+  // move would let a mid-transition tick fire, which cancels the in-flight
+  // transform transition and loses its transitionend.
   useEffect(() => {
     if (paused) return;
     const id = setInterval(() => step(1), AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [paused, pos, step]);
+  }, [paused, step]);
 
-  const onTransitionEnd = () => {
-    if (pos === 0) {
+  // Snap off a clone onto its real counterpart with the transition disabled.
+  // Driven by an effect rather than transitionend alone, so a dropped or
+  // superseded transition event can't strand us on a clone forever.
+  useEffect(() => {
+    if (pos !== 0 && pos !== count + 1) return;
+    const id = setTimeout(() => {
       setAnimate(false);
-      setPos(count);
-    } else if (pos === count + 1) {
-      setAnimate(false);
-      setPos(1);
-    }
-  };
+      setPos(pos === 0 ? count : 1);
+    }, TRANSITION_MS);
+    return () => clearTimeout(id);
+  }, [pos, count]);
 
   const rafRef = useRef<number>(null);
   useEffect(() => {
@@ -59,7 +78,7 @@ const PeekCarousel = ({ featured }: { featured: Manga[] }) => {
   }, [animate]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1540px] px-4 pt-6 pb-8 md:px-[80px] md:pt-12 md:pb-[120px]">
+    <div className="mx-auto flex w-full max-w-385 px-4 pt-6 pb-8 md:px-20 md:pt-12 md:pb-30">
       <section
         aria-roledescription="carousel"
         className="group relative w-full overflow-hidden [--slide-w:100%]"
@@ -70,7 +89,7 @@ const PeekCarousel = ({ featured }: { featured: Manga[] }) => {
           if (e.key === "ArrowLeft") step(-1);
         }}
       >
-        <div className="relative h-[360px] sm:h-[420px] md:h-[500px] lg:h-[560px]">
+        <div className="relative h-90 sm:h-105 md:h-125 lg:h-140">
           <div
             className={`flex h-full gap-2 ${
               animate
@@ -80,7 +99,6 @@ const PeekCarousel = ({ featured }: { featured: Manga[] }) => {
             style={{
               transform: `translateX(calc(50% - (${pos} + 0.5) * var(--slide-w) - ${pos} * 8px))`,
             }}
-            onTransitionEnd={onTransitionEnd}
           >
             {slides.map((manga, i) => {
               const isReal = i >= 1 && i <= count;
