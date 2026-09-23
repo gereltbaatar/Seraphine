@@ -1,5 +1,6 @@
 import {
   Banner,
+  Categories,
   ContinueReading,
   HeroCarousel,
   NewReleases,
@@ -18,6 +19,7 @@ const HomePage = async () => {
       <main className="flex w-full flex-col">
         <HeroCarousel featured={featured} />
         <ContinueReading />
+        <Categories />
         <NewReleases />
         <Banner />
         <ThisSeason />

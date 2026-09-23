@@ -1,4 +1,5 @@
 export * from "./AdminSidebar";
+export * from "./CategoryForm";
 export * from "./ChapterForm";
 export * from "./CharCounter";
 export * from "./CopyLinkButton";

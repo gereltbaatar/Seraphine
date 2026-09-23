@@ -12,7 +12,22 @@ export type Category = {
   name: string;
   /** URL-safe identifier, e.g. "action". */
   slug: string;
+  /**
+   * Background art for the category card on the home page. Empty when no image
+   * has been uploaded yet — the card then renders as a flat `overlayColor` tile.
+   */
+  image: string;
+  /** CSS colour drawn over `image` on the card, e.g. "#111827". */
+  overlayColor: string;
+  /** Opacity of the overlay layer, 0–1. */
+  overlayOpacity: number;
+  /** Manual position in the home grid; lower comes first, ties break by name. */
+  sortOrder: number;
 };
+
+/** Overlay defaults for a category that hasn't been styled yet. */
+export const DEFAULT_OVERLAY_COLOR = "#111827";
+export const DEFAULT_OVERLAY_OPACITY = 0.45;
 
 /** Publication status of a manga. */
 export type MangaStatus = "ongoing" | "completed" | "ended";

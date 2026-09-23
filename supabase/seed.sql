@@ -14,19 +14,29 @@
 -- ============================================================================
 
 -- --- categories -------------------------------------------------------------
-insert into public.categories (id, name, slug) values
-  ('cat-action',        'Action',        'action'),
-  ('cat-adventure',     'Adventure',     'adventure'),
-  ('cat-romance',       'Romance',       'romance'),
-  ('cat-fantasy',       'Fantasy',       'fantasy'),
-  ('cat-comedy',        'Comedy',        'comedy'),
-  ('cat-drama',         'Drama',         'drama'),
-  ('cat-horror',        'Horror',        'horror'),
-  ('cat-sci-fi',        'Sci-Fi',        'sci-fi'),
-  ('cat-slice-of-life', 'Slice of Life', 'slice-of-life'),
-  ('cat-mystery',       'Mystery',       'mystery')
+-- Card art + overlay colours mirror what an admin would set in
+-- /admin/categories, so the home page category grid has something to show on a
+-- fresh reset. Images are picsum placeholders like the rest of this seed;
+-- real deployments replace them via the admin upload.
+insert into public.categories
+  (id, name, slug, image, overlay_color, overlay_opacity, sort_order) values
+  ('cat-action',        'Action',        'action',        'https://picsum.photos/seed/cat-action/800/800',        '#dc2626', 0.45, 1),
+  ('cat-adventure',     'Adventure',     'adventure',     'https://picsum.photos/seed/cat-adventure/800/800',     '#ea580c', 0.45, 2),
+  ('cat-romance',       'Romance',       'romance',       'https://picsum.photos/seed/cat-romance/800/800',       '#db2777', 0.45, 3),
+  ('cat-fantasy',       'Fantasy',       'fantasy',       'https://picsum.photos/seed/cat-fantasy/800/800',       '#7c3aed', 0.45, 4),
+  ('cat-comedy',        'Comedy',        'comedy',        'https://picsum.photos/seed/cat-comedy/800/800',        '#ca8a04', 0.45, 5),
+  ('cat-drama',         'Drama',         'drama',         'https://picsum.photos/seed/cat-drama/800/800',         '#0891b2', 0.45, 6),
+  ('cat-horror',        'Horror',        'horror',        'https://picsum.photos/seed/cat-horror/800/800',        '#111827', 0.55, 7),
+  ('cat-sci-fi',        'Sci-Fi',        'sci-fi',        'https://picsum.photos/seed/cat-sci-fi/800/800',        '#2563eb', 0.45, 8),
+  ('cat-slice-of-life', 'Slice of Life', 'slice-of-life', 'https://picsum.photos/seed/cat-slice-of-life/800/800', '#16a34a', 0.45, 9),
+  ('cat-mystery',       'Mystery',       'mystery',       'https://picsum.photos/seed/cat-mystery/800/800',       '#4338ca', 0.45, 10)
 on conflict (id) do update
-  set name = excluded.name, slug = excluded.slug;
+  set name            = excluded.name,
+      slug            = excluded.slug,
+      image           = excluded.image,
+      overlay_color   = excluded.overlay_color,
+      overlay_opacity = excluded.overlay_opacity,
+      sort_order      = excluded.sort_order;
 
 -- --- manga ------------------------------------------------------------------
 -- seed = manga id minus the 'mg-' prefix in the original data; we just store the

@@ -1,13 +1,12 @@
 "use client";
 
 import { ArrowLeft, Share2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
-// Back + share controls overlaid on the hero banner. Share uses the Web Share
-// sheet where available and falls back to copying the link.
+// Back + share controls overlaid on the hero banner. "Back" always goes to the
+// home page (not browser history) so readers land somewhere predictable. Share
+// uses the Web Share sheet where available and falls back to copying the link.
 export const DetailTopBar = ({ title }: { title: string }) => {
-  const router = useRouter();
-
   const share = async () => {
     const url = window.location.href;
     try {
@@ -26,14 +25,9 @@ export const DetailTopBar = ({ title }: { title: string }) => {
 
   return (
     <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-4">
-      <button
-        type="button"
-        onClick={() => router.back()}
-        aria-label="Буцах"
-        className={btn}
-      >
+      <Link href="/" aria-label="Нүүр хуудас руу буцах" className={btn}>
         <ArrowLeft size={20} aria-hidden />
-      </button>
+      </Link>
       <button type="button" onClick={share} aria-label="Хуваалцах" className={btn}>
         <Share2 size={18} aria-hidden />
       </button>

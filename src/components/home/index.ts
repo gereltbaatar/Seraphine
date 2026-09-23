@@ -1,3 +1,4 @@
+export * from "./Categories";
 export * from "./HeroCarousel";
 export * from "./NewReleases";
 export * from "./ThisSeason";

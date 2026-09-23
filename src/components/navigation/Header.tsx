@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { AuthButton } from "./AuthButton";
 import { NAV_TABS } from "./_shared";
 
 export const Header = () => {
@@ -72,7 +73,7 @@ export const Header = () => {
           })}
         </nav>
 
-        {/* Right: search + wordmark */}
+        {/* Right: search + auth */}
         <div className="flex shrink-0 items-center gap-3">
           <Link
             href="/search"
@@ -81,6 +82,7 @@ export const Header = () => {
           >
             <Search size={18} aria-hidden />
           </Link>
+          <AuthButton />
         </div>
       </div>
     </header>

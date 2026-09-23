@@ -3,7 +3,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import {
   MultiImageUpload,
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createChapter, updateChapter } from "@/lib/admin/actions";
+import { uploadChapterPages } from "@/lib/admin/client-upload";
 
 export type ChapterInitial = {
   chapterId: string;
@@ -23,9 +24,9 @@ export type ChapterInitial = {
 };
 
 // Shared create/edit form for a chapter. The number auto-fills with the next
-// number but stays editable. In edit mode existing page images are preloaded;
-// on submit, kept urls and newly uploaded files are sent separately (the action
-// rebuilds the page array in the shown order).
+// number but stays editable. In edit mode existing page images are preloaded.
+// On submit new images go straight to Storage from here, then the action
+// receives the finished url list in display order.
 export const ChapterForm = ({
   mangaId,
   mangaTitle,
@@ -40,7 +41,10 @@ export const ChapterForm = ({
 }) => {
   const router = useRouter();
   const isEdit = Boolean(initial);
-  const [pending, startTransition] = useTransition();
+  const [saving, setSaving] = useState(false);
+  const [uploaded, setUploaded] = useState<{ done: number; total: number } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   const [number, setNumber] = useState(
@@ -51,36 +55,57 @@ export const ChapterForm = ({
     initial ? pagesFromUrls(initial.pages) : [],
   );
 
-  const submit = () => {
+  const submit = async () => {
     setError(null);
-    const fd = new FormData();
-    fd.set("mangaId", mangaId);
-    fd.set("number", number);
-    // Default the title to "Бүлэг N" when left blank.
-    fd.set("title", title.trim() || `Бүлэг ${number}`);
-
-    if (isEdit) {
-      fd.set("chapterId", initial!.chapterId);
-      // Split into kept existing urls and new files, preserving order. The
-      // action appends uploaded files after the kept urls.
-      for (const p of pages) {
-        if (p.file) fd.append("pages", p.file);
-        else fd.append("keepUrls", p.url);
-      }
-    } else {
-      for (const p of pages) if (p.file) fd.append("pages", p.file);
+    if (pages.length === 0) {
+      setError("Дор хаяж нэг хуудасны зураг нэмнэ үү.");
+      return;
     }
 
-    startTransition(async () => {
-      const result = isEdit
-        ? await updateChapter(fd)
-        : await createChapter(fd);
+    setSaving(true);
+    try {
+      // The chapter id doubles as the storage folder, so it has to exist before
+      // the pages are uploaded. In edit mode the chapter already has one.
+      const chapterId = initial?.chapterId ?? crypto.randomUUID();
+
+      const newFiles = pages.filter((p) => p.file).map((p) => p.file!);
+      setUploaded(newFiles.length > 0 ? { done: 0, total: newFiles.length } : null);
+
+      const groups = await uploadChapterPages(
+        mangaId,
+        chapterId,
+        newFiles,
+        pages.filter((p) => !p.file).length,
+        setUploaded,
+      );
+
+      // Rebuild the list in display order, swapping each newly added page for
+      // the urls it produced — a tall strip yields several, which stay together
+      // in the slot the tile occupied.
+      let g = 0;
+      const ordered = pages.flatMap((p) => (p.file ? groups[g++] : [p.url]));
+
+      const fd = new FormData();
+      fd.set("mangaId", mangaId);
+      fd.set("chapterId", chapterId);
+      fd.set("number", number);
+      // Default the title to "Бүлэг N" when left blank.
+      fd.set("title", title.trim() || `Бүлэг ${number}`);
+      for (const url of ordered) fd.append("pages", url);
+
+      const result = isEdit ? await updateChapter(fd) : await createChapter(fd);
       if (result.ok) {
         router.push(`/admin/series/${mangaId}`);
-      } else {
-        setError(result.error);
+        router.refresh();
+        return;
       }
-    });
+      setError(result.error);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Хадгалахад алдаа гарлаа.");
+    } finally {
+      setSaving(false);
+      setUploaded(null);
+    }
   };
 
   const field = "w-full rounded-lg border-neutral-300";
@@ -153,14 +178,16 @@ export const ChapterForm = ({
         </Link>
         <Button
           onClick={submit}
-          disabled={pending || pages.length === 0}
+          disabled={saving || pages.length === 0}
           size="lg"
         >
-          {pending
-            ? "Байршуулж байна…"
-            : isEdit
+          {!saving
+            ? isEdit
               ? "Хадгалах"
-              : "Бүлэг үүсгэх"}
+              : "Бүлэг үүсгэх"
+            : uploaded
+              ? `Байршуулж байна… ${uploaded.done}/${uploaded.total}`
+              : "Хадгалж байна…"}
         </Button>
       </div>
     </main>

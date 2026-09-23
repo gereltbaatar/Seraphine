@@ -16,7 +16,9 @@ export const SignInButton = () => {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/admin`,
+      },
     });
     // On success the browser navigates away; we only get here if starting OAuth
     // failed (e.g. provider misconfigured or network down).

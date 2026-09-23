@@ -17,18 +17,30 @@ export type Database = {
       categories: {
         Row: {
           id: string
+          image: string | null
           name: string
+          overlay_color: string
+          overlay_opacity: number
           slug: string
+          sort_order: number
         }
         Insert: {
           id?: string
+          image?: string | null
           name: string
+          overlay_color?: string
+          overlay_opacity?: number
           slug: string
+          sort_order?: number
         }
         Update: {
           id?: string
+          image?: string | null
           name?: string
+          overlay_color?: string
+          overlay_opacity?: number
           slug?: string
+          sort_order?: number
         }
         Relationships: []
       }

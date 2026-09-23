@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { chapterHref, useAuth } from "@/hooks/use-auth";
 import type { Chapter } from "@/types/manga";
 
 const formatDate = (iso: string) =>
@@ -23,6 +24,7 @@ export const EpisodeList = ({
   chapters: Chapter[];
 }) => {
   const [ascending, setAscending] = useState(true);
+  const { signedIn } = useAuth();
 
   const sorted = [...chapters].sort((a, b) =>
     ascending ? a.number - b.number : b.number - a.number,
@@ -51,7 +53,7 @@ export const EpisodeList = ({
         {sorted.map((chapter) => (
           <li key={chapter.id}>
             <Link
-              href={`/manga/${mangaSlug}/${chapter.id}`}
+              href={chapterHref(signedIn, mangaSlug, chapter.id)}
               className="group flex items-center gap-4 rounded-xl py-2.5 transition-colors hover:bg-neutral-50"
             >
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-200">

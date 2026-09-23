@@ -2,13 +2,19 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 
-// Google OAuth return handler. Supabase redirects here with a `code` query param
-// after the user signs in; we exchange it for a session (sets cookies) and then
-// forward to the admin area. `next` lets callers control the post-login landing.
+// OAuth return handler (Google). Supabase redirects here with a `code` query
+// param after the user signs in; we exchange it for a session (sets cookies) and
+// forward to `next`. `next` is used by both the admin login (→ /admin) and the
+// reader login (→ the chapter/series). Only same-origin relative paths are
+// honoured so this can't be turned into an open redirect.
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/admin";
+  const nextParam = searchParams.get("next");
+  const next =
+    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+      ? nextParam
+      : "/";
 
   if (code) {
     const supabase = await createClient();
@@ -19,5 +25,5 @@ export async function GET(request: Request) {
   }
 
   // No code, or the exchange failed — send back to login with an error flag.
-  return NextResponse.redirect(`${origin}/admin/login?error=auth`);
+  return NextResponse.redirect(`${origin}/login?error=auth`);
 }

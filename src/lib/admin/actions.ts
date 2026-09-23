@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { MangaStatusEnum } from "@/lib/supabase/types";
 
-import { deleteFolder, uploadPages, uploadThumbnail } from "./upload";
+import { deleteFolder, uploadThumbnail } from "./upload";
 
 export type ActionResult = { ok: true; id: string } | { ok: false; error: string };
 export type SimpleResult = { ok: true } | { ok: false; error: string };
@@ -101,19 +101,23 @@ export async function createSeries(formData: FormData): Promise<ActionResult> {
 }
 
 // --- Create Chapter ---------------------------------------------------------
+// Pages arrive as urls, not files: the browser uploads them to Storage first
+// (see lib/admin/client-upload.ts) because a chapter's images far exceed the
+// 4.5MB request body a serverless function accepts. `chapterId` comes from the
+// client too, since it owns the storage path the pages were written under.
 export async function createChapter(formData: FormData): Promise<ActionResult> {
   try {
     await requireAdmin();
     const supabase = await createClient();
 
     const mangaId = String(formData.get("mangaId") ?? "");
+    const chapterId = String(formData.get("chapterId") ?? "");
     const title = String(formData.get("title") ?? "").trim();
     const numberInput = Number(formData.get("number"));
-    const pages = formData.getAll("pages").filter(
-      (p): p is File => p instanceof File && p.size > 0,
-    );
+    const pages = formData.getAll("pages").map(String).filter(Boolean);
 
     if (!mangaId) return { ok: false, error: "Цуврал олдсонгүй." };
+    if (!chapterId) return { ok: false, error: "Бүлгийн ID олдсонгүй." };
     if (pages.length === 0) {
       return { ok: false, error: "Дор хаяж нэг хуудасны зураг нэмнэ үү." };
     }
@@ -142,16 +146,12 @@ export async function createChapter(formData: FormData): Promise<ActionResult> {
       return { ok: false, error: `${number}-р бүлэг аль хэдийн байна.` };
     }
 
-    const chapterId = crypto.randomUUID();
-
-    const pageUrls = await uploadPages(supabase, mangaId, chapterId, pages);
-
     const { error: insertError } = await supabase.from("chapters").insert({
       id: chapterId,
       manga_id: mangaId,
       number,
       title,
-      pages: pageUrls,
+      pages,
     });
     if (insertError) return { ok: false, error: insertError.message };
 
@@ -293,9 +293,9 @@ export async function updateSeries(formData: FormData): Promise<ActionResult> {
 }
 
 // --- Update Chapter ---------------------------------------------------------
-// The form sends two things: `keepUrls` (existing page urls to retain, in order)
-// and `pages` (newly uploaded files, appended after the kept ones). The final
-// page order is keepUrls followed by the new uploads — the client arranges this.
+// `pages` is the final ordered list of page urls — retained ones and freshly
+// uploaded ones alike, already arranged by the client, which uploads new images
+// to Storage before calling this (see createChapter for why).
 export async function updateChapter(formData: FormData): Promise<ActionResult> {
   try {
     await requireAdmin();
@@ -305,16 +305,13 @@ export async function updateChapter(formData: FormData): Promise<ActionResult> {
     const chapterId = String(formData.get("chapterId") ?? "");
     const title = String(formData.get("title") ?? "").trim();
     const number = Number(formData.get("number"));
-    const keepUrls = formData.getAll("keepUrls").map(String).filter(Boolean);
-    const newFiles = formData
-      .getAll("pages")
-      .filter((p): p is File => p instanceof File && p.size > 0);
+    const pages = formData.getAll("pages").map(String).filter(Boolean);
 
     if (!mangaId || !chapterId) return { ok: false, error: "Бүлэг олдсонгүй." };
     if (!Number.isInteger(number) || number < 1) {
       return { ok: false, error: "Бүлгийн дугаар буруу байна." };
     }
-    if (keepUrls.length === 0 && newFiles.length === 0) {
+    if (pages.length === 0) {
       return { ok: false, error: "Дор хаяж нэг хуудасны зураг нэмнэ үү." };
     }
 
@@ -329,16 +326,6 @@ export async function updateChapter(formData: FormData): Promise<ActionResult> {
     if (clash) {
       return { ok: false, error: `${number}-р бүлэг аль хэдийн байна.` };
     }
-
-    // Upload the new files; keep them numbered after the retained pages.
-    const newUrls = await uploadPages(
-      supabase,
-      mangaId,
-      chapterId,
-      newFiles,
-      keepUrls.length,
-    );
-    const pages = [...keepUrls, ...newUrls];
 
     const { error } = await supabase
       .from("chapters")

@@ -9,15 +9,41 @@ import { toCategory, toChapter, toManga } from "./mappers";
 const MANGA_COLS =
   "id, slug, title, description, status, cover_image, banner_image, chapter_count, views, rating, created_at, updated_at";
 
+const CATEGORY_COLS =
+  "id, name, slug, image, overlay_color, overlay_opacity, sort_order";
+
 // --- Categories -------------------------------------------------------------
 
 export const getAllCategories = async (): Promise<Category[]> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("categories")
-    .select("id, name, slug")
+    .select(CATEGORY_COLS)
+    .order("sort_order")
     .order("name");
   return (data ?? []).map(toCategory);
+};
+
+// Categories that are ready to show as home page cards. A category with no
+// uploaded art would render as a bare colour tile, so it's held back until the
+// admin gives it an image.
+export const getCategoryCards = async (): Promise<Category[]> => {
+  const categories = await getAllCategories();
+  return categories.filter((c) => c.image !== "");
+};
+
+// How many manga sit in each category, keyed by category id. Powers the count
+// line on the home cards and the admin list in one round trip.
+export const getCategoryCounts = async (): Promise<Record<string, number>> => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("manga_categories")
+    .select("category_id");
+  const counts: Record<string, number> = {};
+  for (const row of data ?? []) {
+    counts[row.category_id] = (counts[row.category_id] ?? 0) + 1;
+  }
+  return counts;
 };
 
 export const getCategoryById = async (
@@ -26,7 +52,7 @@ export const getCategoryById = async (
   const supabase = await createClient();
   const { data } = await supabase
     .from("categories")
-    .select("id, name, slug")
+    .select(CATEGORY_COLS)
     .eq("id", id)
     .maybeSingle();
   return data ? toCategory(data) : undefined;
@@ -41,7 +67,7 @@ export const getCategoriesForManga = async (
   const supabase = await createClient();
   const { data } = await supabase
     .from("categories")
-    .select("id, name, slug")
+    .select(CATEGORY_COLS)
     .in("id", manga.categoryIds);
   return (data ?? []).map(toCategory);
 };

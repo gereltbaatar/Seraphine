@@ -1,12 +1,12 @@
 import { BookOpen, Eye, Star } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
   DetailActions,
   DetailTopBar,
   EpisodeList,
   ExpandableDescription,
+  ReadButton,
 } from "@/components/detail";
 import { getCategoriesForManga } from "@/data";
 import type { Manga } from "@/types/manga";
@@ -84,13 +84,7 @@ const MangaDetailPage = async ({ manga }: { manga: Manga }) => {
         {/* Primary CTA + secondary actions. */}
         <div className="mt-6 flex flex-col gap-4">
           {firstChapter && (
-            <Link
-              href={`/manga/${manga.slug}/${firstChapter.id}`}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-base font-bold text-white transition-opacity hover:opacity-90"
-            >
-              <BookOpen size={18} aria-hidden />
-              Унших
-            </Link>
+            <ReadButton mangaSlug={manga.slug} chapterId={firstChapter.id} />
           )}
           <DetailActions mangaId={manga.id} />
         </div>

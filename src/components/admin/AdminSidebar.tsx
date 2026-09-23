@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, LayoutDashboard, LogOut, Plus } from "lucide-react";
+import { BookOpen, LayoutDashboard, LogOut, Plus, Tags } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -22,6 +22,7 @@ const NAV = [
   { href: "/admin", label: "Хяналтын самбар", icon: LayoutDashboard, exact: true },
   { href: "/admin/series", label: "Цуврал", icon: BookOpen, exact: false },
   { href: "/admin/series/new", label: "Цуврал үүсгэх", icon: Plus, exact: true },
+  { href: "/admin/categories", label: "Ангилал", icon: Tags, exact: false },
 ];
 
 export const AdminSidebar = ({ email }: { email: string | null }) => {

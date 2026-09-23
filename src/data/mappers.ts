@@ -1,4 +1,8 @@
-import { EMPTY_REACTIONS } from "@/types/manga";
+import {
+  DEFAULT_OVERLAY_COLOR,
+  DEFAULT_OVERLAY_OPACITY,
+  EMPTY_REACTIONS,
+} from "@/types/manga";
 import type { Category, Chapter, Manga } from "@/types/manga";
 
 // Convert Supabase rows (snake_case) into the app's domain types (camelCase).
@@ -28,11 +32,28 @@ type MangaRow = {
   updated_at: string;
 };
 
-export const toCategory = (row: {
+type CategoryRow = {
   id: string;
   name: string;
   slug: string;
-}): Category => ({ id: row.id, name: row.name, slug: row.slug });
+  image?: string | null;
+  overlay_color?: string | null;
+  overlay_opacity?: number | string | null;
+  sort_order?: number | null;
+};
+
+export const toCategory = (row: CategoryRow): Category => ({
+  id: row.id,
+  name: row.name,
+  slug: row.slug,
+  image: row.image ?? "",
+  overlayColor: row.overlay_color ?? DEFAULT_OVERLAY_COLOR,
+  overlayOpacity:
+    row.overlay_opacity == null
+      ? DEFAULT_OVERLAY_OPACITY
+      : Number(row.overlay_opacity),
+  sortOrder: row.sort_order ?? 0,
+});
 
 export const toChapter = (row: ChapterRow): Chapter => ({
   id: row.id,
